@@ -27,7 +27,8 @@ Feeds are available at:
 - <http://127.0.0.1:8765/feeds/anthropic-engineering.xml>
 - <http://127.0.0.1:8765/feeds/humanlayer.xml>
 - <http://127.0.0.1:8765/feeds/sunny-bak.xml>
-- <http://127.0.0.1:8765/feeds/userjot-engineering.xml>
+- <http://127.0.0.1:8765/feeds/userjot.xml>
+- <http://127.0.0.1:8765/feeds/detachhead.xml>
 
 Useful commands:
 

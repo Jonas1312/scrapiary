@@ -12,6 +12,7 @@ from scrapiary.adapters.scrapers.claude_blog import ClaudeBlogScraper
 from scrapiary.adapters.scrapers.claude_cookbook import ClaudeCookbookScraper
 from scrapiary.adapters.scrapers.common import canonicalize_url
 from scrapiary.adapters.scrapers.cursor_blog import CursorBlogScraper
+from scrapiary.adapters.scrapers.detachhead import DetachHeadScraper
 from scrapiary.adapters.scrapers.dottxt import DotTxtScraper
 from scrapiary.adapters.scrapers.humanlayer import HumanLayerScraper
 from scrapiary.adapters.scrapers.jacob_padilla import JacobPadillaScraper
@@ -20,7 +21,7 @@ from scrapiary.adapters.scrapers.openai_api_changelog import OpenAIAPIChangelogS
 from scrapiary.adapters.scrapers.openai_cookbook import OpenAICookbookScraper
 from scrapiary.adapters.scrapers.parth_sareen import ParthSareenScraper
 from scrapiary.adapters.scrapers.sunny_bak import SunnyBakScraper
-from scrapiary.adapters.scrapers.userjot import UserJotEngineeringScraper
+from scrapiary.adapters.scrapers.userjot import UserJotBlogScraper
 from scrapiary.adapters.scrapers.zero_byte import ZeroByteScraper
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -338,13 +339,13 @@ async def test_sunny_bak_scraper_extracts_real_dates() -> None:
 
 
 @pytest.mark.asyncio
-async def test_given_mixed_categories_when_scraping_userjot_then_only_engineering_is_kept() -> None:
+async def test_given_blog_cards_when_scraping_userjot_then_all_articles_are_kept() -> None:
     # Given
     html = """
-      <a href="/blog/pgvector-deep-dive">
+      <a href="/blog/support-and-feedback-tools-for-saas">
         <div>Image</div>
-        <p><span>Engineering</span><time datetime="2025-01-19">January 19, 2025</time></p>
-        <h3>Deep Dive into Vector Similarity Search</h3><p>A pgvector guide.</p>
+        <p><span>Product</span><time datetime="2026-11-30">November 30, 2026</time></p>
+        <h2>Best Support and Feedback Tools for SaaS Teams (2026)</h2><p>A tools guide.</p>
       </a>
       <a href="/blog/feedback-board">
         <div>Image</div>
@@ -354,12 +355,43 @@ async def test_given_mixed_categories_when_scraping_userjot_then_only_engineerin
     """
     async with html_client(html) as client:
         # When
-        items = await UserJotEngineeringScraper(client).scrape()
+        items = await UserJotBlogScraper(client).scrape()
 
     # Then
-    assert [item.title for item in items] == ["Deep Dive into Vector Similarity Search"]
-    assert items[0].published_at == datetime(2025, 1, 19, tzinfo=UTC)
-    assert items[0].description == "A pgvector guide."
+    assert [item.title for item in items] == [
+        "Best Support and Feedback Tools for SaaS Teams (2026)",
+        "What Is a Feedback Board?",
+    ]
+    assert items[0].url == "https://userjot.com/blog/support-and-feedback-tools-for-saas"
+    assert items[0].published_at == datetime(2026, 11, 30, tzinfo=UTC)
+    assert items[0].description == "A tools guide."
+    assert items[1].description is None
+
+
+@pytest.mark.asyncio
+async def test_given_post_excerpts_when_scraping_detachhead_then_articles_are_extracted() -> None:
+    # Given
+    html = """
+      <article class="md-post md-post--excerpt">
+        <header><time datetime="2026-11-24 00:00:00+00:00">November 24, 2026</time></header>
+        <div class="md-post__content md-typeset">
+          <h2><a href="2026/11/24/state-of-typing/">State of typing</a></h2>
+          <h3><a href="2026/11/24/state-of-typing/#tldr">TL;DR</a></h3>
+          <p>Basedpyright is now in maintenance mode:</p>
+        </div>
+      </article>
+    """
+    async with html_client(html) as client:
+        # When
+        items = await DetachHeadScraper(client).scrape()
+
+    # Then
+    assert [item.title for item in items] == ["State of typing"]
+    assert items[0].url == (
+        "https://detachhead.codeberg.page/workproperly/blog/2026/11/24/state-of-typing/"
+    )
+    assert items[0].published_at == datetime(2026, 11, 24, tzinfo=UTC)
+    assert items[0].description == "Basedpyright is now in maintenance mode:"
 
 
 @pytest.mark.asyncio

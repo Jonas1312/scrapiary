@@ -9,10 +9,10 @@ from scrapiary.adapters.scrapers.common import canonicalize_url
 from scrapiary.domain import FeedItem
 
 
-class UserJotEngineeringScraper:
-    slug = "userjot-engineering"
-    title = "UserJot Engineering"
-    home_url = "https://userjot.com/blog?category=engineering"
+class UserJotBlogScraper:
+    slug = "userjot"
+    title = "UserJot Blog"
+    home_url = "https://userjot.com/blog"
 
     def __init__(self, client: httpx2.AsyncClient) -> None:
         self._client = client
@@ -26,15 +26,10 @@ class UserJotEngineeringScraper:
         for link in soup.select("a[href^='/blog/']"):
             title = link.select_one("h2, h3")
             date = link.select_one("time[datetime]")
-            categories = {
-                category.get_text(" ", strip=True) for category in link.select("span")
-            }
-            if "Engineering" not in categories:
-                continue
             if title is None:
                 continue
             if date is None or not isinstance(date.get("datetime"), str):
-                raise RuntimeError("UserJot Engineering: publication date not found")
+                raise RuntimeError("UserJot Blog: publication date not found")
             summary = next(
                 (
                     paragraph
@@ -55,7 +50,5 @@ class UserJotEngineeringScraper:
                 )
             )
         if not items:
-            raise RuntimeError(
-                "UserJot Engineering: no articles found; the page layout may have changed"
-            )
+            raise RuntimeError("UserJot Blog: no articles found; the page layout may have changed")
         return items

@@ -10,6 +10,7 @@ from scrapiary.adapters.scrapers.anthropic_engineering import AnthropicEngineeri
 from scrapiary.adapters.scrapers.claude_blog import ClaudeBlogScraper
 from scrapiary.adapters.scrapers.claude_cookbook import ClaudeCookbookScraper
 from scrapiary.adapters.scrapers.cursor_blog import CursorBlogScraper
+from scrapiary.adapters.scrapers.detachhead import DetachHeadScraper
 from scrapiary.adapters.scrapers.dottxt import DotTxtScraper
 from scrapiary.adapters.scrapers.humanlayer import HumanLayerScraper
 from scrapiary.adapters.scrapers.jacob_padilla import JacobPadillaScraper
@@ -18,7 +19,7 @@ from scrapiary.adapters.scrapers.openai_api_changelog import OpenAIAPIChangelogS
 from scrapiary.adapters.scrapers.openai_cookbook import OpenAICookbookScraper
 from scrapiary.adapters.scrapers.parth_sareen import ParthSareenScraper
 from scrapiary.adapters.scrapers.sunny_bak import SunnyBakScraper
-from scrapiary.adapters.scrapers.userjot import UserJotEngineeringScraper
+from scrapiary.adapters.scrapers.userjot import UserJotBlogScraper
 from scrapiary.adapters.scrapers.zero_byte import ZeroByteScraper
 from scrapiary.ports import Scraper
 
@@ -121,10 +122,16 @@ SCRAPERS = (
         factory=SunnyBakScraper,
     ),
     ScraperDefinition(
-        slug=UserJotEngineeringScraper.slug,
-        title=UserJotEngineeringScraper.title,
-        home_url=UserJotEngineeringScraper.home_url,
-        factory=UserJotEngineeringScraper,
+        slug=UserJotBlogScraper.slug,
+        title=UserJotBlogScraper.title,
+        home_url=UserJotBlogScraper.home_url,
+        factory=UserJotBlogScraper,
+    ),
+    ScraperDefinition(
+        slug=DetachHeadScraper.slug,
+        title=DetachHeadScraper.title,
+        home_url=DetachHeadScraper.home_url,
+        factory=DetachHeadScraper,
     ),
 )
 
