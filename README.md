@@ -29,6 +29,7 @@ Feeds are available at:
 - <http://127.0.0.1:8765/feeds/sunny-bak.xml>
 - <http://127.0.0.1:8765/feeds/userjot.xml>
 - <http://127.0.0.1:8765/feeds/detachhead.xml>
+- <http://127.0.0.1:8765/feeds/orca-changelog.xml>
 
 Useful commands:
 

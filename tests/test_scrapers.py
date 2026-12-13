@@ -19,6 +19,7 @@ from scrapiary.adapters.scrapers.jacob_padilla import JacobPadillaScraper
 from scrapiary.adapters.scrapers.langfuse import LangfuseChangelogScraper
 from scrapiary.adapters.scrapers.openai_api_changelog import OpenAIAPIChangelogScraper
 from scrapiary.adapters.scrapers.openai_cookbook import OpenAICookbookScraper
+from scrapiary.adapters.scrapers.orca import OrcaChangelogScraper
 from scrapiary.adapters.scrapers.parth_sareen import ParthSareenScraper
 from scrapiary.adapters.scrapers.sunny_bak import SunnyBakScraper
 from scrapiary.adapters.scrapers.userjot import UserJotBlogScraper
@@ -157,9 +158,7 @@ async def test_openai_api_changelog_scraper_keeps_entry_content_and_same_day_ite
         datetime(2026, 9, 22, tzinfo=UTC),
     ]
     assert items[0].url != items[1].url
-    assert items[0].url.startswith(
-        "https://developers.openai.com/api/docs/changelog#2026-09-22-"
-    )
+    assert items[0].url.startswith("https://developers.openai.com/api/docs/changelog#2026-09-22-")
     assert items[0].description == (
         '<p>Released <a href="https://developers.openai.com/api/docs/models/gpt-6-sol">'
         "GPT-6 Sol</a> and GPT-6 Luna.</p><ul><li>Text and image input</li></ul>"
@@ -235,9 +234,10 @@ async def test_claude_cookbook_scraper_enriches_monthly_rows_with_exact_dates() 
           </tr></tbody></table>
         """,
         "https://platform.claude.com/cookbook/scheduled-reviewer": """
-          <header>
+          <header><a href="/cookbook/">Claude Cookbook</a></header>
+          <header class="mb-12">
             <img alt="Cody Anthony">
-            <div class="text-body text-muted">Published on August 26, 2026</div>
+            <div class="text-body text-secondary">Published on August 26, 2026</div>
           </header>
         """,
     }
@@ -392,6 +392,37 @@ async def test_given_post_excerpts_when_scraping_detachhead_then_articles_are_ex
     )
     assert items[0].published_at == datetime(2026, 11, 24, tzinfo=UTC)
     assert items[0].description == "Basedpyright is now in maintenance mode:"
+
+
+@pytest.mark.asyncio
+async def test_given_same_day_releases_when_scraping_orca_then_each_release_is_an_item() -> None:
+    # Given
+    html = """
+      <section class="mb-16">
+        <div><h2 class="text-sm">December 4, 2026</h2><div></div></div>
+        <div class="pb-10">
+          <a class="block text-xl" href="/changelog/1-4-286">Copilot in chat</a>
+          <a class="inline-block text-sm" href="/changelog/1-4-286">Version <!-- -->1.4.286</a>
+          <ul class="list-disc"><li class="text-[15px]">Use Copilot in chat</li></ul>
+          <a class="inline-flex" href="/changelog/1-4-286">Read more →</a>
+        </div>
+        <div class="pb-10">
+          <a class="block text-xl" href="/changelog/1-4-284">A simpler workspace view</a>
+          <a class="inline-block text-sm" href="/changelog/1-4-284">Version <!-- -->1.4.284</a>
+        </div>
+      </section>
+    """
+    async with html_client(html) as client:
+        # When
+        items = await OrcaChangelogScraper(client).scrape()
+
+    # Then
+    assert [item.title for item in items] == ["Copilot in chat", "A simpler workspace view"]
+    assert items[0].url == "https://orca.dev/changelog/1-4-286"
+    assert items[0].published_at == datetime(2026, 12, 4, tzinfo=UTC)
+    assert items[0].description == ("<p>Version 1.4.286</p><ul><li>Use Copilot in chat</li></ul>")
+    assert items[0].author == "Orca"
+    assert items[1].description == "<p>Version 1.4.284</p>"
 
 
 @pytest.mark.asyncio

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 import httpx2
 from bs4 import BeautifulSoup, Tag
 
-from scrapiary.adapters.scrapers.common import canonicalize_url
+from scrapiary.adapters.scrapers.common import strip_attributes
 from scrapiary.domain import FeedItem
 
 MONTH_HEADING = re.compile(r"^(?P<month>[A-Za-z]+), (?P<year>\d{4})$")
@@ -93,9 +93,5 @@ def _normalized_text(content: Tag) -> str:
 
 
 def _clean_content(content: Tag, base_url: str) -> str:
-    for element in content.find_all(True):
-        if element.name == "a" and isinstance(element.get("href"), str):
-            element.attrs = {"href": canonicalize_url(base_url, str(element["href"]))}
-        else:
-            element.attrs = {}
+    strip_attributes(content, base_url)
     return "".join(str(child) for child in content.children if isinstance(child, Tag))

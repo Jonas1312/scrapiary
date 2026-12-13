@@ -17,6 +17,7 @@ from scrapiary.adapters.scrapers.jacob_padilla import JacobPadillaScraper
 from scrapiary.adapters.scrapers.langfuse import LangfuseChangelogScraper
 from scrapiary.adapters.scrapers.openai_api_changelog import OpenAIAPIChangelogScraper
 from scrapiary.adapters.scrapers.openai_cookbook import OpenAICookbookScraper
+from scrapiary.adapters.scrapers.orca import OrcaChangelogScraper
 from scrapiary.adapters.scrapers.parth_sareen import ParthSareenScraper
 from scrapiary.adapters.scrapers.sunny_bak import SunnyBakScraper
 from scrapiary.adapters.scrapers.userjot import UserJotBlogScraper
@@ -132,6 +133,12 @@ SCRAPERS = (
         title=DetachHeadScraper.title,
         home_url=DetachHeadScraper.home_url,
         factory=DetachHeadScraper,
+    ),
+    ScraperDefinition(
+        slug=OrcaChangelogScraper.slug,
+        title=OrcaChangelogScraper.title,
+        home_url=OrcaChangelogScraper.home_url,
+        factory=OrcaChangelogScraper,
     ),
 )
 

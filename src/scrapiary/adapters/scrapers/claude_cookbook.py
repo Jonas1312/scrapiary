@@ -50,7 +50,7 @@ class ClaudeCookbookScraper:
         published = next(
             (
                 value
-                for element in soup.select("header .text-body.text-muted")
+                for element in soup.select("header .text-body")
                 if (value := element.get_text(" ", strip=True)).startswith("Published on")
             ),
             None,
